@@ -1,0 +1,9 @@
+{
+  "project_type": "fullstack",
+  "prompt": "Offline multi-site driving school operations and reputation management system with Flask, server-rendered UI, and secure role-based workflows.",
+  "frontend_language": "HTML",
+  "backend_language": "Python",
+  "frontend_framework": "Jinja2 + HTMX-lite",
+  "backend_framework": "Flask",
+  "database": "SQLite"
+}

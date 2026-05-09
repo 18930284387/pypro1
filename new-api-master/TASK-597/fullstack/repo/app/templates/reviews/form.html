@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card review-form-card" style="max-width:900px">
+  <h2>Create Review</h2>
+  <form method="post" action="{{ url_for('reviews.create_review_route') }}" enctype="multipart/form-data" id="create-review-form" class="review-form">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <label for="review-trainee-id">Trainee</label>
+      <select name="trainee_id" id="review-trainee-id" required>
+        <option value="">Select trainee</option>
+        {% for t in trainees %}<option value="{{ t.id }}" data-instructor-id="{{ t.instructor_id or '' }}">{{ t.full_name }}</option>{% endfor %}
+      </select>
+      <label for="review-instructor-id">Reviewer</label>
+      <select name="instructor_id" id="review-instructor-id" required>
+        <option value="">Select reviewer</option>
+        {% for i in instructors %}<option value="{{ i.id }}">{{ i.full_name }}</option>{% endfor %}
+      </select>
+      <input type="hidden" name="fallback_instructor_id" id="fallback-instructor-id" value="" />
+    </div>
+    <div class="row">
+      {% for d in dimensions %}
+      <input type="number" name="{{ d.key }}" min="1" max="5" placeholder="{{ d.label }}" required />
+      {% endfor %}
+    </div>
+    <textarea name="content" placeholder="Review content" required></textarea>
+    {% if not trainees %}
+    <p class="warning">No trainees with assigned instructors are available. Assign an instructor to a trainee first.</p>
+    {% endif %}
+    {% if not instructors %}
+    <p class="warning">No active instructors are available at this site.</p>
+    {% endif %}
+    <div class="row">
+      <input type="file" name="image" accept=".jpg,.jpeg,.png,.pdf" />
+      <button type="submit" id="create-review-submit" {% if not trainees or not instructors %}disabled{% endif %}>Submit</button>
+    </div>
+  </form>
+</div>
+<script>
+  (function () {
+    var traineeSelect = document.getElementById("review-trainee-id");
+    var instructorSelect = document.getElementById("review-instructor-id");
+    var fallbackInstructor = document.getElementById("fallback-instructor-id");
+    var submitButton = document.getElementById("create-review-submit");
+    if (!traineeSelect || !instructorSelect || !fallbackInstructor || !submitButton) {
+      return;
+    }
+
+    function syncInstructor() {
+      var traineeOption = traineeSelect.options[traineeSelect.selectedIndex];
+      var linkedInstructorId = traineeOption ? (traineeOption.getAttribute("data-instructor-id") || "") : "";
+      fallbackInstructor.value = linkedInstructorId;
+
+      if (!instructorSelect.value && linkedInstructorId) {
+        var linkedOption = instructorSelect.querySelector('option[value="' + linkedInstructorId + '"]');
+        if (linkedOption) {
+          instructorSelect.value = linkedInstructorId;
+        }
+      }
+
+      var canSubmit = traineeSelect.value && (instructorSelect.value || fallbackInstructor.value);
+      submitButton.disabled = !canSubmit;
+    }
+
+    traineeSelect.addEventListener("change", syncInstructor);
+    instructorSelect.addEventListener("change", function () {
+      if (instructorSelect.value) {
+        fallbackInstructor.value = instructorSelect.value;
+      }
+      syncInstructor();
+    });
+
+    syncInstructor();
+  })();
+</script>
+{% endblock %}

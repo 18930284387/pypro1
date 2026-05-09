@@ -1,0 +1,84 @@
+<table>
+  <thead>
+    <tr>
+      {% set q = filters.q %}
+      {% set status = filters.status %}
+      {% set priority = filters.priority %}
+      {% set assignee_id = filters.assignee_id %}
+      {% set source_event_type = filters.source_event_type %}
+      {% set mine_only = filters.mine_only %}
+      {% set include_closed_val = '1' if include_closed else None %}
+
+      {% set id_next = 'asc' if pagination.sort_by == 'id' and pagination.sort_dir == 'desc' else 'desc' %}
+      {% set priority_next = 'asc' if pagination.sort_by == 'priority' and pagination.sort_dir == 'desc' else 'desc' %}
+      {% set due_next = 'asc' if pagination.sort_by == 'due_at' and pagination.sort_dir == 'desc' else 'desc' %}
+
+      <th>
+        <a
+          href="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='id', sort_dir=id_next) }}"
+          hx-get="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='id', sort_dir=id_next) }}"
+          hx-target="#tasks-table"
+          hx-swap="innerHTML"
+        >ID</a>
+      </th>
+      <th>Title</th>
+      <th>Status</th>
+      <th>
+        <a
+          href="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='priority', sort_dir=priority_next) }}"
+          hx-get="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='priority', sort_dir=priority_next) }}"
+          hx-target="#tasks-table"
+          hx-swap="innerHTML"
+        >Priority</a>
+      </th>
+      <th>Assignee</th>
+      <th>
+        <a
+          href="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='due_at', sort_dir=due_next) }}"
+          hx-get="{{ url_for('tasks.list_tasks', status=status, priority=priority, assignee_id=assignee_id, source_event_type=source_event_type, q=q, mine_only=mine_only, include_closed=include_closed_val, page=1, page_size=pagination.page_size, sort_by='due_at', sort_dir=due_next) }}"
+          hx-target="#tasks-table"
+          hx-swap="innerHTML"
+        >Due</a>
+      </th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tasks %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.title }}</td>
+      <td>{{ t.status }}</td>
+      <td>{{ t.priority }}</td>
+      <td>{{ t.assignee.full_name if t.assignee else '-' }}</td>
+      <td>{{ t.due_at or '-' }}</td>
+      <td><a href="{{ url_for('tasks.task_detail', task_id=t.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+    {% if not tasks %}
+    <tr><td colspan="7" class="muted">No tasks matched current filters.</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+
+<div class="row" style="justify-content:space-between;margin-top:8px;align-items:center;">
+  <div class="muted">Total {{ pagination.total }} items, page {{ pagination.page }}/{{ pagination.total_pages }}</div>
+  <div class="row">
+    {% if pagination.page > 1 %}
+    <a
+      href="{{ url_for('tasks.list_tasks', status=filters.status, priority=filters.priority, assignee_id=filters.assignee_id, source_event_type=filters.source_event_type, q=filters.q, mine_only=filters.mine_only, include_closed='1' if include_closed else None, page=pagination.page-1, page_size=pagination.page_size, sort_by=pagination.sort_by, sort_dir=pagination.sort_dir) }}"
+      hx-get="{{ url_for('tasks.list_tasks', status=filters.status, priority=filters.priority, assignee_id=filters.assignee_id, source_event_type=filters.source_event_type, q=filters.q, mine_only=filters.mine_only, include_closed='1' if include_closed else None, page=pagination.page-1, page_size=pagination.page_size, sort_by=pagination.sort_by, sort_dir=pagination.sort_dir) }}"
+      hx-target="#tasks-table"
+      hx-swap="innerHTML"
+    >Prev</a>
+    {% endif %}
+    {% if pagination.page < pagination.total_pages %}
+    <a
+      href="{{ url_for('tasks.list_tasks', status=filters.status, priority=filters.priority, assignee_id=filters.assignee_id, source_event_type=filters.source_event_type, q=filters.q, mine_only=filters.mine_only, include_closed='1' if include_closed else None, page=pagination.page+1, page_size=pagination.page_size, sort_by=pagination.sort_by, sort_dir=pagination.sort_dir) }}"
+      hx-get="{{ url_for('tasks.list_tasks', status=filters.status, priority=filters.priority, assignee_id=filters.assignee_id, source_event_type=filters.source_event_type, q=filters.q, mine_only=filters.mine_only, include_closed='1' if include_closed else None, page=pagination.page+1, page_size=pagination.page_size, sort_by=pagination.sort_by, sort_dir=pagination.sort_dir) }}"
+      hx-target="#tasks-table"
+      hx-swap="innerHTML"
+    >Next</a>
+    {% endif %}
+  </div>
+</div>

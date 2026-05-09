@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:780px;">
+  <h2>Review Dimension Config</h2>
+  <form method="post" action="{{ url_for('reviews.update_dimensions_config') }}">
+    {% include '_csrf.html' %}
+    <table>
+      <thead><tr><th>Key</th><th>Label</th><th>Enabled</th></tr></thead>
+      <tbody>
+        {% for d in dimensions %}
+        <tr>
+          <td>{{ d.key }}</td>
+          <td>{{ d.label }}</td>
+          <td><input type="checkbox" name="dim_{{ d.id }}" {% if d.is_enabled %}checked{% endif %}></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top:10px;"><button type="submit">Save</button></div>
+  </form>
+</div>
+{% endblock %}

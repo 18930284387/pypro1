@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:900px">
+  <h2>{{ 'Edit Transaction' if tx else 'Create Transaction' }}</h2>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('finance.update_tx', tx_id=tx.id) if tx else url_for('finance.create_tx') }}">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <select name="tx_type"><option value="income" {% if tx and tx.tx_type=='income' %}selected{% endif %}>Income</option><option value="expense" {% if tx and tx.tx_type=='expense' %}selected{% endif %}>Expense</option></select>
+      <input name="payer_payee" value="{{ tx.payer_payee if tx else '' }}" placeholder="Payer/Payee" required>
+      <input type="number" step="0.01" name="amount" value="{{ tx.amount if tx else '' }}" placeholder="Amount" required>
+      <input type="date" name="tx_date" value="{{ tx.tx_date if tx else '' }}" required>
+    </div>
+    <div class="row">
+      <select name="location_id" required>{% for l in locations %}<option value="{{ l.id }}" {% if tx and tx.location_id==l.id %}selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
+      <select name="handler_id" required>{% for h in handlers %}<option value="{{ h.id }}" {% if tx and tx.handler_id==h.id %}selected{% endif %}>{{ h.full_name }}</option>{% endfor %}</select>
+      <input name="payment_method" value="{{ tx.payment_method if tx else '' }}" placeholder="Payment Method" required>
+      <input name="category" value="{{ tx.category if tx else '' }}" placeholder="Category" required>
+    </div>
+    <textarea name="description" placeholder="Description">{{ tx.description if tx else '' }}</textarea>
+    {% if not tx %}
+    <div class="row" style="margin:8px 0;">
+      <select name="dedupe_decision">
+        <option value="">Duplicate Decision (when candidates exist)</option>
+        <option value="keep">Keep (create new)</option>
+        <option value="merge">Merge to existing</option>
+      </select>
+      <input name="merge_target_tx_id" type="number" min="1" placeholder="Merge target tx id (required for merge)">
+    </div>
+    {% endif %}
+    {% if tx %}<input name="reason" placeholder="Edit reason" required>{% endif %}
+    <div class="row">
+      <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
+      <button type="submit">Save</button>
+    </div>
+  </form>
+
+  <div class="card" style="margin-top:10px">
+    <h3>Dedupe Check</h3>
+    <form hx-post="{{ url_for('finance.dedupe_check_route') }}" hx-target="#dedupe-out" class="row">
+      {% include '_csrf.html' %}
+      <input name="payer_payee" placeholder="Payer/Payee" required>
+      <input name="amount" type="number" step="0.01" placeholder="Amount" required>
+      <input name="tx_date" type="date" required>
+      <input name="location_id" placeholder="Location ID" required>
+      <input name="payment_method" placeholder="Payment" required>
+      <button type="submit">Check</button>
+    </form>
+    <pre id="dedupe-out" class="muted"></pre>
+  </div>
+
+  {% if tx %}
+  <div class="card" style="margin-top:10px">
+    <h3>Attachments</h3>
+    {% if attachments %}
+    <table>
+      <thead><tr><th>Name</th><th>Size</th><th>Version</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in attachments %}
+        <tr>
+          <td>{{ a.original_name }}</td>
+          <td>{{ a.size_bytes }}</td>
+          <td>{{ a.version }}</td>
+          <td><a href="{{ url_for('files.download_attachment', attachment_id=a.id) }}">Download</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No attachments yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <h3>Version History</h3>
+    {% if versions %}
+    <table>
+      <thead><tr><th>Version</th><th>Reason</th><th>At</th></tr></thead>
+      <tbody>
+        {% for v in versions %}
+        <tr><td>{{ v.version }}</td><td>{{ v.change_reason }}</td><td>{{ v.changed_at }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No version records.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if dupes %}
+<table>
+  <thead><tr><th>Transaction ID</th><th>Similarity</th></tr></thead>
+  <tbody>
+    {% for d in dupes %}
+    <tr><td>{{ d.transaction_id }}</td><td>{{ d.score }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<span class="muted">No duplicate candidates above threshold.</span>
+{% endif %}

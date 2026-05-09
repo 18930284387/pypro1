@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:900px">
+  <h2>Create Review</h2>
+  <form method="post" action="{{ url_for('reviews.create_review_route') }}" enctype="multipart/form-data">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <select name="trainee_id">{% for t in trainees %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select>
+      <select name="instructor_id">{% for i in instructors %}<option value="{{ i.id }}">{{ i.full_name }}</option>{% endfor %}</select>
+    </div>
+    <div class="row">
+      {% for d in dimensions %}
+      <input type="number" name="{{ d.key }}" min="1" max="5" placeholder="{{ d.label }}" required />
+      {% endfor %}
+    </div>
+    <textarea name="content" placeholder="Review content" required></textarea>
+    <div class="row">
+      <input type="file" name="image" accept=".jpg,.jpeg,.png,.pdf" />
+      <button type="submit">Submit</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+<div class="card">
+  <h4>Batch #{{ batch.id }} Preview</h4>
+  <p>Total: {{ batch.total_rows }} | Valid: {{ batch.valid_rows }} | Rejected: {{ batch.rejected_rows }}</p>
+  {% if errors %}
+  <table>
+    <thead><tr><th>Row</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for e in errors %}<tr><td>{{ e.row_number }}</td><td>{{ e.error_message }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No row errors.</p>
+  {% endif %}
+</div>

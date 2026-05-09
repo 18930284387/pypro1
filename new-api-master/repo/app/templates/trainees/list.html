@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2>Trainees</h2>
+    {% if has_permission('trainees.edit') %}<a href="{{ url_for('trainees.new_trainee_form') }}"><button type="button">New Trainee</button></a>{% endif %}
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Instructor</th><th>Location</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for t in trainees %}
+      <tr>
+        <td>{{ t.id }}</td><td>{{ t.full_name }}</td><td>{{ t.phone }}</td>
+        <td>{{ t.instructor.full_name if t.instructor else '-' }}</td>
+        <td>{{ t.location.name }}</td>
+        <td>
+          <a href="{{ url_for('trainees.trainee_detail', trainee_id=t.id) }}">Detail</a>
+          {% if has_permission('trainees.edit') %}
+          <a href="{{ url_for('trainees.edit_trainee_form', trainee_id=t.id) }}" style="margin-left:8px;">Edit</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

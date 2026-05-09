@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2>Users</h2>
+    <a href="{{ url_for('users.new_user_form') }}"><button type="button">New User</button></a>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>Active</th><th>Blacklisted</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.full_name }}</td>
+        <td>{{ user.role }}</td>
+        <td>{{ 'Yes' if user.is_active else 'No' }}</td>
+        <td>{{ 'Yes' if user.is_blacklisted else 'No' }}</td>
+        <td>
+          <a href="{{ url_for('users.edit_user_form', user_id=user.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('users.toggle_blacklist', user_id=user.id) }}" style="display:inline; margin-left:8px;">
+            {% include '_csrf.html' %}
+            <input type="hidden" name="action" value="{{ 'unblacklist' if user.is_blacklisted else 'blacklist' }}">
+            <input name="reason" placeholder="reason" required>
+            <button type="submit" class="{{ 'btn-danger' if not user.is_blacklisted else '' }}">{{ 'Unblacklist' if user.is_blacklisted else 'Blacklist' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+  "project_type": "fullstack",
+  "prompt": "original requirement prompt",
+  "frontend_language": "server",
+  "backend_language": "none",
+  "frontend_framework": "",
+  "backend_framework": "",
+  "database": "postgresql"
+}

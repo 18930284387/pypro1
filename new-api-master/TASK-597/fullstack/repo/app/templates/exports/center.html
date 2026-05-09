@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Export Center</h2>
+  <div class="row">
+    {% if has_permission('finance.view') %}
+    <form method="post" action="{{ url_for('exports.generate_transactions') }}">
+      {% include '_csrf.html' %}
+      <button type="submit">Generate Transactions CSV</button>
+    </form>
+    {% endif %}
+    {% if has_permission('reviews.view_all') %}
+    <form method="post" action="{{ url_for('exports.generate_reviews') }}">
+      {% include '_csrf.html' %}
+      <button type="submit">Generate Reviews CSV</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <h3>Report Schedules</h3>
+  {% if has_permission('exports.schedule.manage') %}
+  <form method="post" action="{{ url_for('exports.create_schedule') }}" class="row">
+    {% include '_csrf.html' %}
+    <select name="report_type" required>
+      <option value="transactions">Transactions</option>
+      <option value="reviews">Reviews</option>
+    </select>
+    <select name="frequency" required>
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+    <button type="submit">Create Schedule</button>
+  </form>
+  <form method="post" action="{{ url_for('exports.run_due_schedules_route') }}" style="margin-top:8px;">
+    {% include '_csrf.html' %}
+    <button type="submit">Run Due Schedules Now</button>
+  </form>
+  {% else %}
+  <p class="muted">Schedule management requires elevated export permissions.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Schedule List</h3>
+  {% if schedules %}
+  <table>
+    <thead><tr><th>ID</th><th>Report</th><th>Frequency</th><th>Next Run</th><th>Enabled</th></tr></thead>
+    <tbody>
+      {% for s in schedules %}
+      <tr><td>{{ s.id }}</td><td>{{ s.report_type }}</td><td>{{ s.frequency }}</td><td>{{ s.next_run_at }}</td><td>{{ 'Yes' if s.is_enabled else 'No' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No schedules yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Exported Files</h3>
+  {% if files %}
+  <table>
+    <thead><tr><th>Filename</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for f in files %}
+      <tr><td>{{ f }}</td><td><a href="{{ url_for('exports.download', filename=f) }}">Download</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No exports yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

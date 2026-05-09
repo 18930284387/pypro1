@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center;">
+    <h2>{{ title }}</h2>
+    <a href="{{ url_for('dashboard.index', start=filters.start, end=filters.end, location_id=filters.location_id, instructor_id=filters.instructor_id) }}">Back to Dashboard</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        {% if rows %}
+          {% for key in rows[0].keys() %}<th>{{ key }}</th>{% endfor %}
+        {% else %}
+          <th>Result</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        {% for key in row.keys() %}<td>{{ row[key] }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+      {% if not rows %}
+      <tr><td class="muted">No records matched current filters.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

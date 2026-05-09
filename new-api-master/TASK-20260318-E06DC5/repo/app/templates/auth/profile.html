@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="panel">
+  <h3>Profile</h3>
+  <p>Username: {{ user.username }}</p>
+  <p>Role: {{ user.role }}</p>
+  <p>Unread notifications: {{ unread }}</p>
+</div>
+{% endblock %}

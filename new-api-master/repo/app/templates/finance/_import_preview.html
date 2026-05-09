@@ -1,0 +1,35 @@
+<div class="card">
+  <h4>Batch #{{ batch.id }} Preview</h4>
+  <p>Total: {{ batch.total_rows }} | Valid: {{ batch.valid_rows }} | Rejected: {{ batch.rejected_rows }}</p>
+  <p>Status: {{ batch.status }}</p>
+
+  {% if result %}
+  <p>Imported: {{ result.imported }} | Duplicates: {{ result.duplicate }}</p>
+  {% endif %}
+
+  {% if batch.status != 'confirmed' and batch.valid_rows > 0 %}
+  <form hx-post="{{ url_for('finance.import_confirm_route') }}" hx-target="#import-preview">
+    {% include '_csrf.html' %}
+    <input type="hidden" name="batch_id" value="{{ batch.id }}">
+    <select name="duplicate_decision" required>
+      <option value="keep" selected>Duplicate decision: keep existing</option>
+      <option value="merge">Duplicate decision: merge to target</option>
+    </select>
+    <input name="merge_target_tx_id" type="number" min="1" placeholder="Merge target tx id (for merge)">
+    <button type="submit">Confirm Import</button>
+  </form>
+  {% endif %}
+
+  {% if errors %}
+  <table>
+    <thead><tr><th>Row</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for row_num, msg in errors %}
+      <tr><td>{{ row_num }}</td><td>{{ msg }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No row errors.</p>
+  {% endif %}
+</div>

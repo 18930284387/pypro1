@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Trainee Detail</h2>
+  <p><b>Name:</b> {{ trainee.full_name }}</p>
+  <p><b>Instructor:</b> {{ trainee.instructor.full_name if trainee.instructor else '-' }}</p>
+</div>
+
+<div class="card">
+  <h3>Training Notes</h3>
+  {% if has_permission('trainees.note.create') %}
+  <form method="post" action="{{ url_for('trainees.add_note', trainee_id=trainee.id) }}">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <select name="note_type"><option value="operation">Operation</option><option value="assessment">Assessment</option></select>
+      <input name="content" placeholder="Note content" style="flex:1" required>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+  {% endif %}
+  <table>
+    <thead><tr><th>Type</th><th>Content</th><th>At</th></tr></thead>
+    <tbody>{% for n in notes %}<tr><td>{{ n.note_type }}</td><td>{{ n.content }}</td><td>{{ n.created_at }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

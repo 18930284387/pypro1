@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:720px">
+  <h2>Customer Review Submission</h2>
+  <p class="muted">For customer use. Requires submission token.</p>
+  <form method="post" action="{{ url_for('reviews.public_review_submit') }}">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <input name="submit_token" placeholder="Submission token" required>
+      <input name="customer_key" placeholder="Customer ID/phone" required>
+    </div>
+    <div class="row">
+      <input name="trainee_id" type="number" min="1" placeholder="Trainee ID" required>
+      <input name="instructor_id" type="number" min="1" placeholder="Instructor ID" required>
+    </div>
+    <div class="row">
+      <input name="professionalism" type="number" min="1" max="5" value="5" required>
+      <input name="punctuality" type="number" min="1" max="5" value="5" required>
+      <input name="vehicle_condition" type="number" min="1" max="5" value="5" required>
+      <input name="overall_score" type="number" min="1" max="5" value="5" required>
+    </div>
+    <textarea name="content" placeholder="Review content" required></textarea>
+    <button type="submit">Submit Review</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2>Reputation Reviews</h2>
+    <div class="row">
+      {% if has_permission('reviews.moderate') %}<a href="{{ url_for('reviews.dimensions_config') }}"><button type="button">Dimensions</button></a>{% endif %}
+      {% if has_permission('reviews.create') %}<a href="{{ url_for('reviews.new_review_form') }}"><button type="button">New Review</button></a>{% endif %}
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Score</th><th>Content</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in reviews %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.overall_score }}</td>
+        <td>{{ r.content }}</td>
+        <td>{{ r.status }}</td>
+        <td>
+          {% if has_permission('reviews.engage') %}
+          <form method="post" action="{{ url_for('reviews.like_review', review_id=r.id) }}" style="display:inline;">
+            {% include '_csrf.html' %}
+            <button type="submit">Like</button>
+          </form>
+          <form method="post" action="{{ url_for('reviews.report_review', review_id=r.id) }}" style="display:inline;">
+            {% include '_csrf.html' %}
+            <input name="reason" placeholder="report reason" required />
+            <button type="submit" class="btn-danger">Report</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('reviews.create_dispute') }}" style="display:inline;" enctype="multipart/form-data">
+            {% include '_csrf.html' %}
+            <input type="hidden" name="review_id" value="{{ r.id }}" />
+            <input name="statement" placeholder="dispute statement" required />
+            <input type="file" name="evidence" accept=".jpg,.jpeg,.png,.pdf" />
+            <button type="submit">Dispute</button>
+          </form>
+          {% set latest_dispute = latest_dispute_by_review.get(r.id) if latest_dispute_by_review else None %}
+          {% if latest_dispute %}
+          <form method="post" action="{{ url_for('reviews.add_dispute_statement', dispute_id=latest_dispute.id) }}" style="display:inline;">
+            {% include '_csrf.html' %}
+            <input name="content" placeholder="follow-up statement" required />
+            <button type="submit">Add Follow-up</button>
+          </form>
+          {% if has_permission('reviews.moderate') and latest_dispute.status != 'closed' %}
+          <form method="post" action="{{ url_for('reviews.arbitrate', dispute_id=latest_dispute.id) }}" style="display:inline;">
+            {% include '_csrf.html' %}
+            <select name="decision">
+              <option value="keep">Keep Review</option>
+              <option value="amend">Request Amend</option>
+              <option value="remove">Remove Review</option>
+            </select>
+            <input name="notes" placeholder="arbitration notes" />
+            <button type="submit">Arbitrate</button>
+          </form>
+          {% endif %}
+          {% endif %}
+          {% if has_permission('reviews.moderate') %}
+          <form method="post" action="{{ url_for('reviews.moderate', review_id=r.id) }}" style="display:inline;">
+            {% include '_csrf.html' %}
+            <select name="action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="hide">Hide</option></select>
+            <input name="reason" placeholder="moderation reason" />
+            <button type="submit">Moderate</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

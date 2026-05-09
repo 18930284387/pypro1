@@ -1,0 +1,6 @@
+.pytest_cache/
+.test_artifacts/
+__pycache__/
+**/__pycache__/
+*.pyc
+instance/

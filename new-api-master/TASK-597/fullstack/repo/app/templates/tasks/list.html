@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center;">
+    <h2>Task Center</h2>
+    <div class="muted">
+      All: {{ counts.all }} | Pending: {{ counts.pending }} | In Progress: {{ counts.in_progress }} | Resolved: {{ counts.resolved }} | Closed: {{ counts.closed }}
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('tasks.list_tasks') }}" class="row" hx-get="{{ url_for('tasks.list_tasks') }}" hx-target="#tasks-table" hx-swap="innerHTML">
+    <input type="hidden" name="sort_by" value="{{ pagination.sort_by }}">
+    <input type="hidden" name="sort_dir" value="{{ pagination.sort_dir }}">
+    <input type="hidden" name="page_size" value="{{ pagination.page_size }}">
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="in_progress" {% if filters.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="resolved" {% if filters.status == 'resolved' %}selected{% endif %}>Resolved</option>
+      <option value="closed" {% if filters.status == 'closed' %}selected{% endif %}>Closed</option>
+    </select>
+    <select name="priority">
+      <option value="">All Priority</option>
+      <option value="low" {% if filters.priority == 'low' %}selected{% endif %}>Low</option>
+      <option value="medium" {% if filters.priority == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="high" {% if filters.priority == 'high' %}selected{% endif %}>High</option>
+    </select>
+    <select name="assignee_id">
+      <option value="">All Assignees</option>
+      <option value="unassigned" {% if filters.assignee_id == 'unassigned' %}selected{% endif %}>Unassigned</option>
+      {% for u in assignees %}<option value="{{ u.id }}" {% if filters.assignee_id == (u.id ~ '') %}selected{% endif %}>{{ u.full_name }}</option>{% endfor %}
+    </select>
+    <select name="source_event_type">
+      <option value="">All Sources</option>
+      {% for e in filter_options.source_event_types %}<option value="{{ e }}" {% if filters.source_event_type == e %}selected{% endif %}>{{ e }}</option>{% endfor %}
+    </select>
+    <input name="q" value="{{ filters.q }}" placeholder="Search title/desc/ref">
+    <label><input type="checkbox" name="mine_only" value="1" {% if filters.mine_only == '1' %}checked{% endif %}> My Tasks</label>
+    <label><input type="checkbox" name="include_closed" value="1" {% if include_closed %}checked{% endif %}> Include Closed</label>
+    <button type="submit">Apply Filters</button>
+  </form>
+
+  {% if has_permission('tasks.manage') %}
+  <h3>Create Task</h3>
+  <form method="post" action="{{ url_for('tasks.create_task_route') }}" class="row">
+    {% include '_csrf.html' %}
+    <input name="title" placeholder="Task title" required>
+    <select name="priority">
+      <option value="low">Low</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High</option>
+    </select>
+    <select name="assignee_id">
+      <option value="">Unassigned</option>
+      {% for u in assignees %}<option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>{% endfor %}
+    </select>
+    <input type="datetime-local" name="due_at">
+    <input name="description" placeholder="Description">
+    <button type="submit">Create</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Task List</h3>
+  <div id="tasks-table">{% include 'tasks/_table.html' %}</div>
+</div>
+
+{% if selected %}
+<div class="card">
+  <h3>Task #{{ selected.id }} - {{ selected.title }}</h3>
+  <div class="muted">Source: {{ selected.source_event_type or '-' }} {{ selected.source_ref or '' }}</div>
+  <p>{{ selected.description or 'No description' }}</p>
+
+  <form method="post" action="{{ url_for('tasks.update_status', task_id=selected.id) }}" class="row" style="margin-bottom:8px;">
+    {% include '_csrf.html' %}
+    <select name="status">
+      <option value="pending" {% if selected.status=='pending' %}selected{% endif %}>Pending</option>
+      <option value="in_progress" {% if selected.status=='in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="resolved" {% if selected.status=='resolved' %}selected{% endif %}>Resolved</option>
+      <option value="closed" {% if selected.status=='closed' %}selected{% endif %}>Closed</option>
+    </select>
+    <input name="note" placeholder="Status note (optional)">
+    <button type="submit">Update Status</button>
+  </form>
+
+  {% if has_permission('tasks.manage') %}
+  <form method="post" action="{{ url_for('tasks.assign_task_route', task_id=selected.id) }}" class="row" style="margin-bottom:8px;">
+    {% include '_csrf.html' %}
+    <select name="assignee_id" required>
+      {% for u in assignees %}
+      <option value="{{ u.id }}" {% if selected.assignee_id==u.id %}selected{% endif %}>{{ u.full_name }} ({{ u.role }})</option>
+      {% endfor %}
+    </select>
+    <input name="note" placeholder="Assign note (optional)">
+    <button type="submit">Assign</button>
+  </form>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('tasks.add_note_route', task_id=selected.id) }}" class="row">
+    {% include '_csrf.html' %}
+    <input name="note" placeholder="Add processing note" required>
+    <button type="submit">Add Note</button>
+  </form>
+
+  <h4>Action Logs</h4>
+  <table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.created_at }}</td>
+        <td>{{ log.actor.full_name if log.actor else log.actor_id }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.note or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

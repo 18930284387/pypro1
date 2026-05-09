@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Dashboard KPI</h2>
+  <form class="row" hx-get="{{ url_for('dashboard.index') }}" hx-target="#kpi-cards" hx-swap="innerHTML">
+    <input type="date" name="start" value="{{ filters.start or '' }}" />
+    <input type="date" name="end" value="{{ filters.end or '' }}" />
+    <select name="location_id">
+      <option value="">All Locations</option>
+      {% for l in locations %}<option value="{{ l.id }}" {% if filters.location_id == (l.id ~ '') %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+    </select>
+    <select name="instructor_id">
+      <option value="">All Instructors</option>
+      {% for i in instructors %}<option value="{{ i.id }}" {% if filters.instructor_id == (i.id ~ '') %}selected{% endif %}>{{ i.full_name }}</option>{% endfor %}
+    </select>
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+  </form>
+</div>
+
+<div id="kpi-cards">{% include 'dashboard/_kpi_cards.html' %}</div>
+
+<div class="card" style="margin-top:12px;">
+  <h3>Anomaly Detection</h3>
+  <div>Failed logins (24h): {{ anomalies.failed_logins_24h }}</div>
+  {% if anomalies.global_unknown_logins_24h is not none %}
+  <div>Global unknown logins (24h): {{ anomalies.global_unknown_logins_24h }}</div>
+  {% endif %}
+  <div>Dispute rate (7d): {{ anomalies.dispute_rate_week }}%</div>
+  <div>Login fail spike: {{ 'Yes' if anomalies.login_fail_spike else 'No' }}</div>
+  <div>High dispute rate: {{ 'Yes' if anomalies.high_dispute_rate else 'No' }}</div>
+</div>
+{% endblock %}

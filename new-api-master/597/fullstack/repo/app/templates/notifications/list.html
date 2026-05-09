@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Notification Center</h2>
+  <form method="post" action="{{ url_for('notifications.update_summary_mode') }}" class="row" style="margin-bottom:10px;">
+    {% include '_csrf.html' %}
+    <label><input type="checkbox" name="enabled" {% if current_user.notification_summary_mode %}checked{% endif %}> Summary Mode</label>
+    <button type="submit">Save Preference</button>
+  </form>
+
+  <h3>Event Subscriptions</h3>
+  <table>
+    <thead><tr><th>Event</th><th>Enabled</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for event_type, event_label in event_catalog.items() %}
+      <tr>
+        <td>{{ event_label }} <span class="muted">({{ event_type }})</span></td>
+        <td>{{ 'Yes' if subscriptions.get(event_type, True) else 'No' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('notifications.update_my_subscription') }}" class="row">
+            {% include '_csrf.html' %}
+            <input type="hidden" name="event_type" value="{{ event_type }}">
+            <label><input type="checkbox" name="enabled" {% if subscriptions.get(event_type, True) %}checked{% endif %}> Receive</label>
+            <button type="submit">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Messages</h3>
+  <table>
+    <thead><tr><th>Event</th><th>Title</th><th>Read</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for n in items %}
+      <tr>
+        <td>{{ n.event_type }}</td>
+        <td>{{ n.title }}</td>
+        <td>{{ 'Yes' if n.is_read else 'No' }}</td>
+        <td>
+          {% if not n.is_read %}
+          <form method="post" action="{{ url_for('notifications.mark_read', item_id=n.id) }}">
+            {% include '_csrf.html' %}
+            <button type="submit">Mark Read</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

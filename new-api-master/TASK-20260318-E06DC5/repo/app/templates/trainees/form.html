@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  <h2>{{ 'Edit Trainee' if trainee else 'Create Trainee' }}</h2>
+  <form method="post" action="{{ url_for('trainees.update_trainee', trainee_id=trainee.id) if trainee else url_for('trainees.create_trainee') }}">
+    {% include '_csrf.html' %}
+    <div class="row">
+      <input name="full_name" placeholder="Name" value="{{ trainee.full_name if trainee else '' }}" required>
+      <input name="phone" placeholder="Phone" value="{{ trainee.phone if trainee else '' }}" required>
+    </div>
+    <div class="row">
+      <select name="instructor_id">
+        <option value="">Select Instructor</option>
+        {% for i in instructors %}
+        <option value="{{ i.id }}" {% if trainee and trainee.instructor_id == i.id %}selected{% endif %}>{{ i.full_name }}</option>
+        {% endfor %}
+      </select>
+      <select name="location_id" required>
+        {% for loc in locations %}
+        <option value="{{ loc.id }}" {% if trainee and trainee.location_id == loc.id %}selected{% endif %}>{{ loc.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{
+  "project": "597",
+  "type": "single_session",
+  "language": "en",
+  "steps": [
+    {
+      "id": 1,
+      "phase": "request",
+      "action": "User provided strict packaging rules",
+      "result": "Requirements captured"
+    },
+    {
+      "id": 2,
+      "phase": "inspection",
+      "action": "Scanned workspace structure and project folders",
+      "result": "Identified backend project root and documentation sources"
+    },
+    {
+      "id": 3,
+      "phase": "cleanup_plan",
+      "action": "Applied exclusion rules for environment, cache, IDE, and database runtime artifacts",
+      "result": "Prepared clean deliverable layout"
+    },
+    {
+      "id": 4,
+      "phase": "organization",
+      "action": "Placed project under pure_backend and added required top-level files",
+      "result": "Deliverable structure aligned with specification"
+    },
+    {
+      "id": 5,
+      "phase": "validation",
+      "action": "Checked for forbidden artifacts and non-ASCII Chinese characters",
+      "result": "No disallowed content remained in packaged output"
+    }
+  ]
+}

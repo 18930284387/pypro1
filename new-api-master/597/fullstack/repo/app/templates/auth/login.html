@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:420px">
+  <h2>Sign In</h2>
+  <p class="muted">Offline mode. Use the bootstrap admin credentials configured at initialization.</p>
+  <form method="post" action="{{ url_for('auth.do_login') }}">
+    {% include '_csrf.html' %}
+    <div><input name="username" placeholder="Username" required></div>
+    <div><input name="password" type="password" placeholder="Password" required></div>
+    <div><button type="submit">Login</button></div>
+  </form>
+</div>
+{% endblock %}

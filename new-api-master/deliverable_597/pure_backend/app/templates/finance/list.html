@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2>Finance</h2>
+    <div>
+      {% if has_permission('finance.create') %}<a href="{{ url_for('finance.new_tx_form') }}"><button type="button">New Transaction</button></a>{% endif %}
+      <a href="{{ url_for('finance.export_csv') }}"><button type="button">Export CSV</button></a>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Type</th><th>Counterparty</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for t in transactions %}
+      <tr>
+        <td>{{ t.id }}</td><td>{{ t.tx_type }}</td><td>{{ t.payer_payee }}</td><td>{{ t.amount }}</td><td>{{ t.tx_date }}</td><td>{{ t.status }}</td>
+        <td>
+          {% if has_permission('finance.edit') %}<a href="{{ url_for('finance.edit_tx_form', tx_id=t.id) }}">Edit</a>{% endif %}
+          {% if has_permission('finance.void') and t.status != 'void' %}
+          <form method="post" action="{{ url_for('finance.void_tx', tx_id=t.id) }}" style="display:inline">
+            {% include '_csrf.html' %}
+            <input name="reason" placeholder="void reason" required>
+            <button class="btn-danger" type="submit">Void</button>
+          </form>
+          <form method="post" action="{{ url_for('finance.reverse_tx', tx_id=t.id) }}" style="display:inline">
+            {% include '_csrf.html' %}
+            <input name="reason" placeholder="reverse reason" required>
+            <button class="btn-danger" type="submit">Reverse</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Close Month</h3>
+  <form method="post" action="{{ url_for('finance.close_month_route') }}" class="row">
+    {% include '_csrf.html' %}
+    <input type="number" name="year" placeholder="Year" required>
+    <input type="number" name="month" placeholder="Month" min="1" max="12" required>
+    <input type="number" name="location_id" placeholder="Location ID" required>
+    <button type="submit">Close</button>
+  </form>
+  <p class="muted">Recent closures: {% for c in closures %}[{{ c.year }}-{{ c.month }}/loc {{ c.location_id }}]{% endfor %}</p>
+</div>
+
+<div class="card">
+  <h3>Import Preview</h3>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('finance.import_preview_route') }}" hx-post="{{ url_for('finance.import_preview_route') }}" hx-target="#import-preview">
+    {% include '_csrf.html' %}
+    <input type="file" name="file" accept=".csv,.xlsx" required>
+    <button type="submit">Preview</button>
+  </form>
+  <div id="import-preview"></div>
+</div>
+{% endblock %}

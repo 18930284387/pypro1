@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Offline Driving School Operations</title>
+  <script src="{{ url_for('static', filename='htmx-lite.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <h3>Operations Center</h3>
+      {% if current_user %}
+      <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+      {% if has_permission('trainees.view_all') or has_permission('trainees.view_self') %}<a href="{{ url_for('trainees.list_trainees') }}">Trainees</a>{% endif %}
+      {% if has_permission('finance.view') %}<a href="{{ url_for('finance.list_transactions') }}">Finance</a>{% endif %}
+      {% if has_permission('reviews.create') or has_permission('reviews.view_all') or has_permission('reviews.moderate') %}<a href="{{ url_for('reviews.list_reviews') }}">Reputation</a>{% endif %}
+      {% if has_permission('tasks.view') %}<a href="{{ url_for('tasks.list_tasks') }}">Tasks</a>{% endif %}
+      {% if has_permission('exports.access') %}<a href="{{ url_for('exports.center') }}">Exports</a>{% endif %}
+      <a href="{{ url_for('notifications.center') }}">Notifications</a>
+      {% if has_permission('audit.view') %}<a href="{{ url_for('audit.index') }}">Audit Logs</a>{% endif %}
+      {% if has_permission('users.manage') %}<a href="{{ url_for('users.list_users') }}">Users</a>{% endif %}
+      {% if has_permission('users.manage') %}<a href="{{ url_for('sites.list_sites') }}">Sites</a>{% endif %}
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        {% include '_csrf.html' %}
+        <button type="submit">Sign Out</button>
+      </form>
+      {% endif %}
+    </nav>
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="card">
+        {% for category, message in messages %}<div class="{{ category }}">{{ message }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
